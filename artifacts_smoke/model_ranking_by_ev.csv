@@ -1,0 +1,13 @@
+rho_m,B/K,HistGradientBoosting,LogisticRegression,RandomForest,best model by EV
+0.0001,10,0.0,0.0,0.0,tie: LogisticRegression/RandomForest/HistGradientBoosting
+0.0001,100,0.0,0.0,0.0,tie: LogisticRegression/RandomForest/HistGradientBoosting
+0.0001,1000,0.0,0.002702702702702703,0.0,LogisticRegression
+0.001,10,0.0,0.0,0.0,tie: LogisticRegression/RandomForest/HistGradientBoosting
+0.001,100,0.0,0.002702702702702703,0.0,LogisticRegression
+0.001,1000,0.037162162162162164,0.2531219859565448,0.0,LogisticRegression
+0.01,10,0.0,0.002702702702702703,0.0,LogisticRegression
+0.01,100,0.04054054054054054,0.25076046634870164,0.0,LogisticRegression
+0.01,1000,4.005,3.3877094925808158,4.005,tie: RandomForest/HistGradientBoosting
+0.1,10,0.05405405405405406,0.24116487811340753,0.0,LogisticRegression
+0.1,100,4.05,3.4779179915209335,4.05,tie: RandomForest/HistGradientBoosting
+0.1,1000,49.05,49.05,49.05,tie: LogisticRegression/RandomForest/HistGradientBoosting

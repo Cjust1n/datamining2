@@ -1,0 +1,16 @@
+# ALFA dataset (~11 GB) - download from https://theairlab.org/alfa-dataset/ (see README)
+Dataset/
+
+# Course handout (not redistributed)
+expected-value.pdf
+
+# Regenerable caches
+artifacts/cache/
+artifacts_smoke/cache/
+*.pkl
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/

@@ -1,0 +1,5 @@
+,,fa_per_hour,p_false_abort_per_mission,mean_benefit_given_fault,ev_ml,ev_always_abort,ev_always_continue,ev_oracle,cost_false_aborts,benefit_detected_faults,benefit_forgone_missed_or_late
+FA rate point estimate,no decay,0.0,0.0,75.0,0.075,-0.899,0.0,0.1,0.0,0.075,0.025
+FA rate point estimate,decay d_max=10s,0.0,0.0,24.778685967127483,0.024778685967127484,-0.899,0.0,0.1,0.0,0.024778685967127484,0.07522131403287252
+FA rate 95% upper bound,no decay,11.578000030348882,0.9999906300240681,75.0,-0.923990639394044,-0.899,0.0,0.1,0.998990639394044,0.075,0.025
+FA rate 95% upper bound,decay d_max=10s,11.578000030348882,0.9999906300240681,24.778685967127483,-0.9742119534269165,-0.899,0.0,0.1,0.998990639394044,0.024778685967127484,0.07522131403287252

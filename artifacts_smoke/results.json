@@ -1,0 +1,126 @@
+{
+ "env": {
+  "python": "3.14.7",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "scikit-learn": "1.9.1",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "seed": 42,
+  "smoke_mode": true
+ },
+ "run": {
+  "t_start": 1796239719.070954,
+  "peak_rss_mb": 353.7,
+  "sections": {
+   "environment": {
+    "elapsed_s": 0.0,
+    "rss_mb": 229.1
+   },
+   "loading": {
+    "elapsed_s": 0.2,
+    "rss_mb": 243.4
+   },
+   "features": {
+    "elapsed_s": 2.8,
+    "rss_mb": 296.8
+   },
+   "baselines": {
+    "elapsed_s": 38.7,
+    "rss_mb": 308.5
+   },
+   "tuning": {
+    "elapsed_s": 75.2,
+    "rss_mb": 307.1
+   },
+   "calibration": {
+    "elapsed_s": 88.6,
+    "rss_mb": 319.6
+   },
+   "economic_evaluation": {
+    "elapsed_s": 89.6,
+    "rss_mb": 340.2
+   },
+   "sensitivity": {
+    "elapsed_s": 90.9,
+    "rss_mb": 353.5
+   }
+  },
+  "t_total_s": 90.9
+ },
+ "selected_model": "LogisticRegression",
+ "calibration": "sigmoid",
+ "persistence_k": 2,
+ "rho_train": 0.19388176932616782,
+ "n_sequences": 18,
+ "n_recordings": 10,
+ "train_recordings": [
+  "2018-07-30-16-29-45",
+  "2018-09-11-14-22-07",
+  "2018-09-11-14-41-38",
+  "2018-09-11-14-52-54",
+  "2018-09-11-17-27-13",
+  "2018-10-05-14-34-20",
+  "2018-10-05-15-52-12"
+ ],
+ "test_recordings": [
+  "2018-07-18-16-22-01",
+  "2018-07-18-16-37-39",
+  "2018-09-11-15-06-34"
+ ],
+ "excluded_signals": [
+  "airspeed_meas",
+  "aspd_error",
+  "throttle",
+  "hud_airspeed",
+  "rcout_ch1",
+  "rcout_ch3",
+  "rcout_ch4",
+  "batt_voltage",
+  "batt_current"
+ ],
+ "n_features": 166,
+ "test_metrics": {
+  "val_pr_auc": 0.49443351229660554,
+  "test_pr_auc": 0.6960969614326655,
+  "test_roc_auc": 0.7671237413884474,
+  "test_brier": 0.07624684463095059,
+  "test_prevalence": 0.15352697095435686,
+  "test_pr_auc_95ci": [
+   0.447,
+   0.831
+  ]
+ },
+ "test_event_summary_reference": {
+  "n_flights": 6.0,
+  "n_fault_flights": 5.0,
+  "n_detected": 2.0,
+  "detection_rate": 0.4,
+  "detection_rate_ci": [
+   0.11762077423264783,
+   0.769275718723987
+  ],
+  "n_false_abort_flights": 0.0,
+  "n_normal_flights_with_alarm": 0.0,
+  "n_normal_flights": 1.0,
+  "pre_onset_false_aborts_in_fault_flights": 0.0,
+  "fa_episodes": 0.0,
+  "normal_hours": 0.11333333333333333,
+  "fa_per_hour": 0.0,
+  "fa_per_hour_ci": [
+   0.0,
+   32.54893635982884
+  ],
+  "median_delay_s": 8.993906736373901,
+  "max_delay_s": 13.921478986740112
+ },
+ "reference_scenario": {
+  "B": 100.0,
+  "K": 1.0,
+  "rho_m": 0.001,
+  "mission_h": 1.0,
+  "d_max_s": 10.0,
+  "illustrative": true
+ }
+}

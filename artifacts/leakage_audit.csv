@@ -1,0 +1,38 @@
+signal,unusable_seq_frac,frozen_post_frac,frozen_max_type_frac,frozen_max_type,zero_pre_frac,zero_post_frac,zero_jump_max_type,zero_jump_type,auc_pre_vs_post,decision,reason
+roll_cmd,0.0,0.0,0.0,,0.00041666666666666664,0.0,0.0,,0.5185382716049383,exclude (raw) / derived only,commanded value: plan / emergency-trajectory reaction; used only inside roll_res
+roll_meas,0.0,0.0,0.0,,0.0,0.0,0.0,,0.524725720164609,keep,no artefact detected by the audit criteria
+pitch_cmd,0.0,0.0,0.0,,0.0023611111111111107,0.0011111111111111111,0.0030952380952380953,aileron,0.5027432613168724,exclude (raw) / derived only,commanded value: plan / emergency-trajectory reaction; used only inside pitch_res
+pitch_meas,0.0,0.0,0.0,,0.0,0.0,0.0,,0.6327180041152263,keep,no artefact detected by the audit criteria
+yaw_cmd,0.0,0.0,0.0,,0.002916666666666667,0.0025925925925925925,0.0016666666666666666,aileron,0.6261283950617285,exclude (raw) / derived only,commanded value: plan / emergency-trajectory reaction; used only inside yaw_res
+yaw_meas,0.0,0.0,0.0,,0.0,0.0,0.0,,0.5963628086419753,exclude (raw) / derived only,absolute heading depends on the route; used only inside yaw_res
+airspeed_cmd,0.13043478260869565,0.16666666666666666,0.5,elevator,0.0,0.0,0.0,,0.5061439043209877,exclude,injection artefact: frozen after onset in 50% of 'elevator' fault sequences
+airspeed_meas,0.717391304347826,0.0,0.0,,0.6944444444444444,0.6944444444444444,0.0,,0.518375257201646,exclude,unusable: missing or constant in 72% of sequences
+alt_error,0.0,0.0,0.0,,0.0005555555555555556,0.0,0.0,,0.5711844907407407,keep,no artefact detected by the audit criteria
+aspd_error,0.0,0.0,0.0,,0.0,0.0,0.0,,0.6621366255144033,exclude,"airspeed error = commanded - measured airspeed, and measured airspeed is missing (reads 0) in most sequences"
+xtrack_error,0.0,0.0,0.0,,0.0012500000000000002,0.0,0.0,,0.5234455761316872,keep,no artefact detected by the audit criteria
+wp_dist,0.0,0.0,0.0,,0.0,0.0,0.0,,0.6785793724279836,exclude (raw) / derived only,"distance to next waypoint describes the mission plan, not aircraft health"
+gyro_x,0.0,0.0,0.0,,0.004583333333333333,0.007037037037037038,0.008333333333333333,rudder,0.5340949074074074,keep,no artefact detected by the audit criteria
+gyro_y,0.0,0.0,0.0,,0.0002777777777777778,0.0,0.0,,0.545316512345679,keep,no artefact detected by the audit criteria
+gyro_z,0.0,0.0,0.0,,0.0002777777777777778,0.0,0.0,,0.5047404835390946,keep,no artefact detected by the audit criteria
+acc_x,0.0,0.0,0.0,,0.015972222222222224,0.012222222222222225,0.024047619047619047,aileron,0.7297868827160494,keep,no artefact detected by the audit criteria
+acc_y,0.0,0.0,0.0,,0.0,0.0,0.0,,0.6319803755144033,keep,no artefact detected by the audit criteria
+acc_z,0.0,0.0,0.0,,0.0,0.0,0.0,,0.5174004629629629,keep,no artefact detected by the audit criteria
+vel_x,0.0,0.0,0.0,,0.0,0.0,0.0,,0.7215197016460906,exclude (raw) / derived only,NED velocity depends on route direction; used as horizontal speed (speed_h)
+vel_y,0.0,0.0,0.0,,0.0,0.0,0.0,,0.6297523148148148,exclude (raw) / derived only,NED velocity depends on route direction; used as horizontal speed (speed_h)
+vel_z,0.0,0.0,0.0,,0.0,0.0,0.0,,0.7429232510288066,keep,no artefact detected by the audit criteria
+climb,0.0,0.0,0.0,,0.0,0.0,0.0,,0.6856789094650206,keep,no artefact detected by the audit criteria
+groundspeed,0.0,0.0,0.0,,0.0,0.0,0.0,,0.6100533950617284,keep,no artefact detected by the audit criteria
+throttle,0.0,0.6388888888888888,1.0,engine,0.002777777777777778,0.6388888888888888,0.9956521739130434,engine,0.7748370113168724,exclude,injection artefact: frozen after onset in 100% of 'engine' fault sequences
+hud_airspeed,0.717391304347826,0.0,0.0,,0.6944444444444444,0.6944444444444444,0.0,,0.5178039609053497,exclude,unusable: missing or constant in 72% of sequences
+rel_alt,0.0,0.0,0.0,,0.0,0.0,0.0,,0.7475474537037037,exclude (raw) / derived only,absolute altitude depends on the flight plan; vertical motion is covered by vel_z/climb
+pressure,0.0,0.0,0.0,,0.0,0.0,0.0,,0.5493795781893004,exclude (raw) / derived only,absolute pressure depends on weather/day; used as pressure_rate
+wind_x,0.0,0.0,0.0,,0.0,0.0,0.0,,0.5092610082304527,exclude (raw) / derived only,used as wind speed magnitude (wind_speed)
+wind_y,0.0,0.0,0.0,,0.0,0.0,0.0,,0.5068766975308643,exclude (raw) / derived only,used as wind speed magnitude (wind_speed)
+rcout_ch1,1.0,0.0,0.0,,0.0,0.0,0.0,,,exclude,unusable: missing or constant in 100% of sequences
+rcout_ch2,0.0,0.05555555555555555,1.0,elevator,0.0,0.0,0.0,,0.7036936985596708,exclude,injection artefact: frozen after onset in 100% of 'elevator' fault sequences
+rcout_ch3,0.0,0.3888888888888889,0.6086956521739131,engine,0.0,0.0,0.0,,0.775817103909465,exclude,injection artefact: frozen after onset in 61% of 'engine' fault sequences
+rcout_ch4,0.0,0.1111111111111111,1.0,rudder,0.0,0.0,0.0,,0.5878144290123456,exclude,injection artefact: frozen after onset in 100% of 'rudder' fault sequences
+batt_voltage,1.0,0.0,0.0,,1.0,1.0,0.0,,,exclude,unusable: missing or constant in 100% of sequences
+batt_current,0.782608695652174,0.0,0.0,,0.0,0.0,0.0,,,exclude,unusable: missing or constant in 78% of sequences
+mavctrl_roll,0.13043478260869565,0.0,0.0,,0.0,0.0,0.0,,0.5247000272108844,exclude (raw) / derived only,internal autopilot attitude command: reacts to the emergency trajectory
+mavctrl_pitch,0.13043478260869565,0.0,0.0,,0.0,0.0,0.0,,0.6389022040816327,exclude (raw) / derived only,internal autopilot attitude command: reacts to the emergency trajectory

@@ -1,0 +1,7 @@
+sequence,fault_type,is_fault,normal_hours,fa_episodes,post_fault_s,first_alarm_t,outcome,delay_s
+carbonZ_2018-07-18-16-22-01_engine_failure_with_emr_traj,engine,True,0.03152777777777778,0,15.421477556228638,130.4998755455017,detected,13.921478986740112
+carbonZ_2018-07-18-16-37-39_1_no_failure,no_fault,False,0.0075,0,0.0,,no_alarm,
+carbonZ_2018-07-18-16-37-39_2_engine_failure_with_emr_traj,engine,True,0.030694444444444444,0,16.011430978775024,,missed,
+carbonZ_2018-09-11-15-06-34_1_rudder_right_failure,rudder,True,0.014444444444444444,0,14.561491012573242,,missed,
+carbonZ_2018-09-11-15-06-34_2_rudder_right_failure,rudder,True,0.013472222222222222,0,17.066322088241577,55.99994659423828,detected,4.06633448600769
+carbonZ_2018-09-11-15-06-34_3_rudder_left_failure,rudder,True,0.015694444444444445,0,9.064905643463135,,missed,

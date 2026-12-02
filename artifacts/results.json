@@ -1,0 +1,148 @@
+{
+ "env": {
+  "python": "3.14.7",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "scikit-learn": "1.9.1",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "seed": 42,
+  "smoke_mode": false
+ },
+ "run": {
+  "t_start": 1796239821.828885,
+  "peak_rss_mb": 430.4,
+  "sections": {
+   "environment": {
+    "elapsed_s": 0.0,
+    "rss_mb": 229.6
+   },
+   "loading": {
+    "elapsed_s": 4.5,
+    "rss_mb": 274.0
+   },
+   "features": {
+    "elapsed_s": 12.2,
+    "rss_mb": 352.6
+   },
+   "baselines": {
+    "elapsed_s": 82.2,
+    "rss_mb": 384.6
+   },
+   "tuning": {
+    "elapsed_s": 412.8,
+    "rss_mb": 381.8
+   },
+   "calibration": {
+    "elapsed_s": 430.2,
+    "rss_mb": 408.9
+   },
+   "economic_evaluation": {
+    "elapsed_s": 431.7,
+    "rss_mb": 430.4
+   },
+   "sensitivity": {
+    "elapsed_s": 433.2,
+    "rss_mb": 426.6
+   }
+  },
+  "t_total_s": 433.2
+ },
+ "selected_model": "LogisticRegression",
+ "calibration": "isotonic",
+ "persistence_k": 4,
+ "rho_train": 0.14683503318763153,
+ "n_sequences": 46,
+ "n_recordings": 30,
+ "train_recordings": [
+  "2018-07-18-15-53-31",
+  "2018-07-18-16-37-39",
+  "2018-07-30-16-39-00",
+  "2018-07-30-17-10-45",
+  "2018-07-30-17-20-01",
+  "2018-07-30-17-36-35",
+  "2018-09-11-11-56-30",
+  "2018-09-11-14-22-07",
+  "2018-09-11-14-41-51",
+  "2018-09-11-14-52-54",
+  "2018-09-11-15-05-11",
+  "2018-09-11-17-27-13",
+  "2018-09-11-17-55-30",
+  "2018-10-05-14-34-20",
+  "2018-10-05-15-52-12",
+  "2018-10-05-15-55-10",
+  "2018-10-05-16-04-46",
+  "2018-10-18-11-04-00",
+  "2018-10-18-11-06-06",
+  "2018-10-18-11-08-24"
+ ],
+ "test_recordings": [
+  "2018-07-18-16-22-01",
+  "2018-07-30-16-29-45",
+  "2018-07-30-17-46-31",
+  "2018-09-11-14-16-55",
+  "2018-09-11-14-41-38",
+  "2018-09-11-15-06-34",
+  "2018-10-05-14-37-22",
+  "2018-10-18-11-03-57",
+  "2018-10-18-11-04-08",
+  "2018-10-18-11-04-35"
+ ],
+ "excluded_signals": [
+  "airspeed_cmd",
+  "airspeed_meas",
+  "aspd_error",
+  "throttle",
+  "hud_airspeed",
+  "rcout_ch1",
+  "rcout_ch2",
+  "rcout_ch3",
+  "rcout_ch4",
+  "batt_voltage",
+  "batt_current"
+ ],
+ "n_features": 166,
+ "test_metrics": {
+  "val_pr_auc": 0.7059913029725093,
+  "test_pr_auc": 0.7725924247240762,
+  "test_roc_auc": 0.8517149119865588,
+  "test_brier": 0.07441965479405457,
+  "test_prevalence": 0.17718794835007173,
+  "test_pr_auc_95ci": [
+   0.63,
+   0.851
+  ]
+ },
+ "test_event_summary_reference": {
+  "n_flights": 15.0,
+  "n_fault_flights": 12.0,
+  "n_detected": 9.0,
+  "detection_rate": 0.75,
+  "detection_rate_ci": [
+   0.46769466506643426,
+   0.9110583316059453
+  ],
+  "n_false_abort_flights": 0.0,
+  "n_normal_flights_with_alarm": 0.0,
+  "n_normal_flights": 3.0,
+  "pre_onset_false_aborts_in_fault_flights": 0.0,
+  "fa_episodes": 0.0,
+  "normal_hours": 0.3186111111111111,
+  "fa_per_hour": 0.0,
+  "fa_per_hour_ci": [
+   0.0,
+   11.578000030348882
+  ],
+  "median_delay_s": 5.9214866161346436,
+  "max_delay_s": 10.624470949172974
+ },
+ "reference_scenario": {
+  "B": 100.0,
+  "K": 1.0,
+  "rho_m": 0.001,
+  "mission_h": 1.0,
+  "d_max_s": 10.0,
+  "illustrative": true
+ }
+}
