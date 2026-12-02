@@ -23,6 +23,7 @@ from alfa_ev import evaluation as E  # noqa: E402
 from alfa_ev import features as F  # noqa: E402
 from alfa_ev import leakage as L  # noqa: E402
 from alfa_ev import modeling as M  # noqa: E402
+from alfa_ev import patterns as P  # noqa: E402
 
 ROOT = D.default_data_root()
 needs_data = pytest.mark.skipif(not ROOT.is_dir(), reason=f"ALFA dataset not found at {ROOT}")
@@ -194,20 +195,60 @@ def test_grouped_folds_disjoint(small_grid):
 @needs_data
 def test_model_outputs_are_probabilities(small_grid):
     X, names = F.build_features(small_grid)
+    X, lags = P.add_lag_blocks(X, names, 3)
+    cols = names + lags
     X = X[~X["transition"]]
     tr = X[X["sequence"] != RUDDER_SEQ]
     te = X[X["sequence"] == RUDDER_SEQ]
-    for name, mdl in M.make_models(small=True, n_jobs=1).items():
-        mdl.fit(tr[names].to_numpy(), tr["fault_active"].to_numpy())
-        Z = mdl[:-1].transform(te[names].to_numpy())
-        assert np.isfinite(Z).all(), name
-        p = mdl.predict_proba(te[names].to_numpy())
+    models = M.make_models(small=True, n_jobs=1, n_features=len(names), n_lags=3, feature_names=names)
+    assert set(models) == {"LogisticRegression", "KMeansClusterRate", "FPGrowthRules", "GSPSequenceRules"}
+    for name, mdl in models.items():
+        mdl.fit(tr[cols].to_numpy(), tr["fault_active"].to_numpy())
+        p = mdl.predict_proba(te[cols].to_numpy())
         assert p.shape == (len(te), 2), name
         assert np.all((p >= 0) & (p <= 1)) and np.allclose(p.sum(1), 1), name
         for method in ["sigmoid", "isotonic", "none"]:
-            q = M.Calibrator(method).fit(mdl.predict_proba(tr[names].to_numpy())[:, 1],
+            q = M.Calibrator(method).fit(mdl.predict_proba(tr[cols].to_numpy())[:, 1],
                                          tr["fault_active"].to_numpy()).transform(p[:, 1])
             assert q.shape == (len(te),) and np.all((q >= 0) & (q <= 1))
+    Z = models["LogisticRegression"][:-1].transform(te[cols].to_numpy())
+    assert Z.shape[1] == len(names) and np.isfinite(Z).all()
+
+
+@needs_data
+def test_lag_blocks_are_causal(small_grid):
+    X, names = F.build_features(small_grid)
+    X2, lags = P.add_lag_blocks(X, names[:5], 2)
+    for _, s in X2.groupby("sequence"):
+        a = s[names[:5]].to_numpy()
+        assert np.allclose(s[[P.lag_name(n, 1) for n in names[:5]]].to_numpy()[1:], a[:-1], equal_nan=True)
+        assert np.isnan(s[[P.lag_name(n, 2) for n in names[:5]]].to_numpy()[:2]).all()
+
+
+@needs_data
+def test_apriori_and_fpgrowth_find_the_same_itemsets(small_grid):
+    X, names = F.build_features(small_grid)
+    X = X[~X["transition"]]
+    clf = P.FrequentPatternClassifier(n_clusters=4, top_k=8, feature_names=names)
+    clf.fit(X[names].to_numpy(), X["fault_active"].to_numpy())
+    T = clf.transactions(X[names].to_numpy())[X["fault_active"].to_numpy() == 1]
+    a = P.mine_frequent_itemsets(T, 0.1, 3, "apriori")
+    b = P.mine_frequent_itemsets(T, 0.1, 3, "fpgrowth")
+    da, db = dict(zip(a.itemsets, a.support)), dict(zip(b.itemsets, b.support))
+    assert da.keys() == db.keys() and all(abs(da[k] - db[k]) < 1e-12 for k in da)
+
+
+def test_gsp_on_hand_written_sequences():
+    # pure algorithm test on hand-written integer sequences (not ALFA data); -1 = missing step
+    S = np.array([[1, 2, 3], [1, 3, 2], [2, 1, 3], [-1, 1, 3]])
+    assert P.contains_subsequence(S, (1, 3)).tolist() == [True, True, True, True]
+    assert P.contains_subsequence(S, (2, 3)).tolist() == [True, False, True, False]
+    freq = P.gsp(S, min_support=0.75, max_len=3)
+    assert freq[(1,)] == 4 and freq[(3,)] == 4 and freq[(1, 3)] == 4 and freq[(2,)] == 3
+    assert (2, 3) not in freq and (3, 1) not in freq
+    # brute force: every frequent pattern's count equals a direct count
+    for pat, c in freq.items():
+        assert c == int(P.contains_subsequence(S, pat).sum())
 
 
 # ------------------------------------------------------------------ expected value (pure maths)

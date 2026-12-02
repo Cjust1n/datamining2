@@ -7,47 +7,52 @@
   "scikit-learn": "1.9.1",
   "scipy": "1.18.1",
   "matplotlib": "3.11.2",
+  "mlxtend": "0.25.0",
   "seed": 42,
   "smoke_mode": true
  },
  "run": {
-  "t_start": 1796239719.070954,
-  "peak_rss_mb": 353.7,
+  "t_start": 1796242468.5758588,
+  "peak_rss_mb": 467.7,
   "sections": {
    "environment": {
     "elapsed_s": 0.0,
-    "rss_mb": 229.1
+    "rss_mb": 230.1
    },
    "loading": {
-    "elapsed_s": 0.2,
-    "rss_mb": 243.4
+    "elapsed_s": 4.3,
+    "rss_mb": 250.1
    },
    "features": {
-    "elapsed_s": 2.8,
-    "rss_mb": 296.8
+    "elapsed_s": 11.5,
+    "rss_mb": 326.7
+   },
+   "clustering": {
+    "elapsed_s": 13.9,
+    "rss_mb": 399.4
    },
    "baselines": {
-    "elapsed_s": 38.7,
-    "rss_mb": 308.5
+    "elapsed_s": 19.0,
+    "rss_mb": 411.1
    },
    "tuning": {
-    "elapsed_s": 75.2,
-    "rss_mb": 307.1
+    "elapsed_s": 24.7,
+    "rss_mb": 411.5
    },
    "calibration": {
-    "elapsed_s": 88.6,
-    "rss_mb": 319.6
+    "elapsed_s": 31.6,
+    "rss_mb": 417.7
    },
    "economic_evaluation": {
-    "elapsed_s": 89.6,
-    "rss_mb": 340.2
+    "elapsed_s": 34.7,
+    "rss_mb": 456.0
    },
    "sensitivity": {
-    "elapsed_s": 90.9,
-    "rss_mb": 353.5
+    "elapsed_s": 38.6,
+    "rss_mb": 467.7
    }
   },
-  "t_total_s": 90.9
+  "t_total_s": 38.7
  },
  "selected_model": "LogisticRegression",
  "calibration": "sigmoid",
@@ -81,6 +86,7 @@
   "batt_current"
  ],
  "n_features": 166,
+ "seq_lags": 5,
  "test_metrics": {
   "val_pr_auc": 0.49443351229660554,
   "test_pr_auc": 0.6960969614326655,

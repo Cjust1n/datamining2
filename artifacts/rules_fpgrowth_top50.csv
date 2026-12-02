@@ -1,0 +1,51 @@
+rule,windows,fault_windows,confidence
+vel_z__dev_from_30s=lo & roll_res__absmean3s=hi & state=C13 -> FAULT,97,97,0.98989898989899
+roll_res__absmean3s=hi & state=C13 -> FAULT,110,109,0.9821428571428571
+pressure_rate__min3s=hi & roll_res__absmean3s=hi & state=C13 -> FAULT,110,109,0.9821428571428571
+vel_z__mean3s=lo & roll_res__absmean3s=hi & state=C13 -> FAULT,110,109,0.9821428571428571
+vel_z__max3s=lo & roll_res__absmean3s=hi & state=C13 -> FAULT,110,109,0.9821428571428571
+climb__mean3s=lo & roll_res__absmean3s=hi & state=C13 -> FAULT,108,107,0.9818181818181818
+climb__max3s=lo & roll_res__absmean3s=hi & state=C13 -> FAULT,106,105,0.9814814814814815
+pressure_rate__mean3s=hi & roll_res__absmean3s=hi & state=C13 -> FAULT,106,105,0.9814814814814815
+vel_z__mean1s=lo & roll_res__absmean3s=hi & state=C13 -> FAULT,104,103,0.9811320754716981
+climb__dev_from_30s=lo & roll_res__absmean3s=hi & state=C13 -> FAULT,98,97,0.98
+climb__max3s=lo & roll_res__absmean3s=mid & state=C13 -> FAULT,104,101,0.9622641509433962
+roll_res__absmean3s=mid & state=C13 -> FAULT,112,107,0.9473684210526315
+vel_z__max3s=lo & roll_res__absmean3s=mid & state=C13 -> FAULT,110,105,0.9464285714285714
+vel_z__mean3s=lo & roll_res__absmean3s=mid & state=C13 -> FAULT,109,104,0.9459459459459459
+vel_z__dev_from_30s=lo & roll_res__absmean3s=mid & state=C13 -> FAULT,107,102,0.944954128440367
+pressure_rate__mean3s=hi & roll_res__absmean3s=mid & state=C13 -> FAULT,107,102,0.944954128440367
+pressure_rate__min3s=hi & roll_res__absmean3s=mid & state=C13 -> FAULT,106,101,0.9444444444444444
+climb__dev_from_30s=lo & roll_res__absmean3s=mid & state=C13 -> FAULT,106,101,0.9444444444444444
+climb__mean3s=lo & roll_res__absmean3s=mid & state=C13 -> FAULT,106,101,0.9444444444444444
+vel_z__mean1s=lo & roll_res__absmean3s=mid & state=C13 -> FAULT,104,99,0.9433962264150944
+vel_z__dev_from_30s=lo & climb__max3s=lo & state=C13 -> FAULT,219,207,0.9411764705882353
+climb__max3s=lo & state=C13 -> FAULT,235,222,0.9409282700421941
+vel_z__max3s=lo & climb__max3s=lo & state=C13 -> FAULT,235,222,0.9409282700421941
+pressure_rate__min3s=hi & climb__max3s=lo & state=C13 -> FAULT,234,221,0.940677966101695
+vel_z__mean3s=lo & climb__max3s=lo & state=C13 -> FAULT,231,218,0.9399141630901288
+climb__mean3s=lo & climb__max3s=lo & state=C13 -> FAULT,228,215,0.9391304347826087
+pressure_rate__mean3s=hi & climb__max3s=lo & state=C13 -> FAULT,227,214,0.9388646288209607
+climb__max3s=lo & vel_z__mean1s=lo & state=C13 -> FAULT,223,210,0.9377777777777778
+climb__dev_from_30s=lo & climb__max3s=lo & state=C13 -> FAULT,218,205,0.9363636363636364
+state=C13 -> FAULT,249,234,0.9362549800796812
+vel_z__max3s=lo & state=C13 -> FAULT,247,232,0.9357429718875502
+vel_z__dev_from_30s=lo & state=C13 -> FAULT,230,216,0.9353448275862069
+vel_z__dev_from_30s=lo & vel_z__mean3s=lo & state=C13 -> FAULT,230,216,0.9353448275862069
+vel_z__mean3s=lo & state=C13 -> FAULT,245,230,0.9352226720647774
+vel_z__dev_from_30s=lo & vel_z__max3s=lo & state=C13 -> FAULT,228,214,0.9347826086956522
+vel_z__max3s=lo & vel_z__mean3s=lo & state=C13 -> FAULT,243,228,0.9346938775510204
+vel_z__dev_from_30s=lo & climb__mean3s=lo & state=C13 -> FAULT,226,212,0.9342105263157895
+pressure_rate__min3s=hi & state=C13 -> FAULT,241,226,0.934156378600823
+vel_z__max3s=lo & pressure_rate__min3s=hi & state=C13 -> FAULT,241,226,0.934156378600823
+vel_z__dev_from_30s=lo & pressure_rate__mean3s=hi & state=C13 -> FAULT,225,211,0.933920704845815
+climb__mean3s=lo & state=C13 -> FAULT,239,224,0.9336099585062241
+pressure_rate__mean3s=hi & state=C13 -> FAULT,238,223,0.9333333333333333
+vel_z__mean3s=lo & climb__mean3s=lo & state=C13 -> FAULT,238,223,0.9333333333333333
+vel_z__max3s=lo & climb__mean3s=lo & state=C13 -> FAULT,238,223,0.9333333333333333
+vel_z__mean3s=lo & pressure_rate__min3s=hi & state=C13 -> FAULT,237,222,0.9330543933054394
+pressure_rate__mean3s=hi & climb__mean3s=lo & state=C13 -> FAULT,237,222,0.9330543933054394
+vel_z__mean3s=lo & pressure_rate__mean3s=hi & state=C13 -> FAULT,237,222,0.9330543933054394
+vel_z__max3s=lo & pressure_rate__mean3s=hi & state=C13 -> FAULT,237,222,0.9330543933054394
+vel_z__dev_from_30s=lo & pressure_rate__min3s=hi & state=C13 -> FAULT,222,208,0.9330357142857143
+vel_z__dev_from_30s=lo & climb__dev_from_30s=lo & state=C13 -> FAULT,222,208,0.9330357142857143

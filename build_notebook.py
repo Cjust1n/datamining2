@@ -85,7 +85,8 @@ from IPython.display import display, Markdown
 
 PROJECT = Path.cwd()
 sys.path.insert(0, str(PROJECT))
-from alfa_ev import data as D, features as F, leakage as L, modeling as M, ev as EV, evaluation as E
+from alfa_ev import data as D, features as F, leakage as L, modeling as M, ev as EV, evaluation as E, patterns as P
+import mlxtend
 
 SEED = 42
 np.random.seed(SEED)
@@ -111,7 +112,7 @@ def savefig(fig, name):
 
 env = {"python": sys.version.split()[0], "platform": platform.platform(), "numpy": np.__version__,
        "pandas": pd.__version__, "scikit-learn": sklearn.__version__, "scipy": scipy.__version__,
-       "matplotlib": matplotlib.__version__, "seed": SEED, "smoke_mode": SMOKE}
+       "matplotlib": matplotlib.__version__, "mlxtend": mlxtend.__version__, "seed": SEED, "smoke_mode": SMOKE}
 print(json.dumps(env, indent=1))
 checkpoint("environment")
 """)
@@ -348,6 +349,8 @@ For each base signal, at decision time $t$, using **only samples at or before $t
 
 Settings: observation window **3 s**, decision interval **0.5 s**, warm-up 3 s, grid 10 Hz.
 All rolling windows are trailing (`center=False`) and computed per sequence.
+
+**History for sequential pattern mining.** The sequential-pattern model needs the states of the previous decision steps. Each decision row therefore also carries **lag blocks**: copies of its features taken from the 1st … 5th *previous* decision row of the same sequence (0.5–2.5 s earlier). The lags only look back, so they are causal. The other models ignore them.
 """)
 code(r"""
 t0 = time.time()
@@ -367,6 +370,13 @@ trunc_f, _ = F.build_features(s0[s0.t <= cut])
 a = full_f[full_f.t <= cut][FEATURES].to_numpy(); b = trunc_f[FEATURES].to_numpy()
 assert a.shape == b.shape and np.allclose(a, b, equal_nan=True), "features use future data"
 print("causality check passed: truncating the future does not change any feature value")
+
+SEQ_LAGS = 5                                   # previous decision steps used by the sequential-pattern model
+X_all, LAG_COLS = P.add_lag_blocks(X_all, FEATURES, SEQ_LAGS)
+MODEL_COLS = FEATURES + LAG_COLS               # current window first, then lag 1 ... lag SEQ_LAGS
+_s = X_all[X_all.sequence == X_all.sequence.iloc[0]]
+assert np.allclose(_s[[P.lag_name(n, 1) for n in FEATURES]].to_numpy()[1:], _s[FEATURES].to_numpy()[:-1], equal_nan=True)
+print(f"lag blocks: {SEQ_LAGS} x {len(FEATURES)} columns; lag 1 equals the previous decision row of the same sequence")
 checkpoint("features")
 """)
 
@@ -386,8 +396,8 @@ is_test = X_all.recording_id.isin(test_recs)
 TR = X_all[~is_test & ~X_all.transition].reset_index(drop=True)
 TE = X_all[is_test].reset_index(drop=True)
 assert set(TR.recording_id).isdisjoint(TE.recording_id) and set(TR.sequence).isdisjoint(TE.sequence)
-Xtr, ytr, gtr = TR[FEATURES].to_numpy(), TR.fault_active.to_numpy(), TR.recording_id.to_numpy()
-Xte, yte = TE[FEATURES].to_numpy(), TE.fault_active.to_numpy()
+Xtr, ytr, gtr = TR[MODEL_COLS].to_numpy(), TR.fault_active.to_numpy(), TR.recording_id.to_numpy()
+Xte, yte = TE[MODEL_COLS].to_numpy(), TE.fault_active.to_numpy()
 N_FOLDS = 3 if SMOKE else 5
 folds = M.grouped_folds(ytr, gtr, n_splits=N_FOLDS, seed=SEED)
 for k, (a_, b_) in enumerate(folds):
@@ -404,17 +414,83 @@ RHO_TRAIN = float(ytr.mean())
 print("folds are recording-disjoint; dataset (training) fault prevalence per decision =", round(RHO_TRAIN, 3))
 """)
 
+# =========================================================================== 12b
+md(r"""
+## 12b. Clustering of Flight-State Windows (K-Means)
+
+Before any supervised model, the decision windows are **clustered without labels** to see what flight states exist in the telemetry and whether faults fall into distinct states.
+
+* Input: the 166 causal features of the current window, with median imputation, standardisation and PCA to 10 components. Everything is fitted on the **training recordings only**.
+* Algorithm: K-Means. The number of clusters is compared by silhouette score (on a sample) and inertia.
+* The cluster labels are used afterwards as **items** (frequent pattern mining) and as **sequence elements** (sequential pattern mining). Inside the models, K-Means is refitted on each training fold, so validation recordings never influence their own states.
+""")
+code(r"""
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+NF = len(FEATURES)
+enc_probe = P.StateEncoder(n_clusters=2, seed=SEED).fit(Xtr[:, :NF])
+Z_tr = enc_probe.embed(Xtr[:, :NF])
+rng_ = np.random.default_rng(SEED)
+sil_idx = rng_.choice(len(Z_tr), size=min(3000, len(Z_tr)), replace=False)
+K_RANGE = list(range(2, 9)) if SMOKE else list(range(2, 17))
+sil_rows = []
+for k in K_RANGE:
+    km = KMeans(n_clusters=k, n_init=4, random_state=SEED).fit(Z_tr)
+    sil_rows.append({"k": k, "silhouette": silhouette_score(Z_tr[sil_idx], km.labels_[sil_idx]), "inertia": km.inertia_})
+sil = pd.DataFrame(sil_rows).set_index("k"); display(sil.round(3))
+K_SHOW = int(sil.loc[sil.index >= 4, "silhouette"].idxmax())
+print("k with the highest silhouette among k >= 4 (used for the profile below):", K_SHOW)
+
+enc_show = P.StateEncoder(n_clusters=K_SHOW, seed=SEED).fit(Xtr[:, :NF])
+st_tr = enc_show.predict(Xtr[:, :NF])
+cl = pd.DataFrame({"cluster": st_tr, "fault": ytr, "type": TR.fault_type.to_numpy(), "rec": TR.recording_id.to_numpy()})
+prof = cl.groupby("cluster").agg(windows=("fault", "size"), fault_rate=("fault", "mean"),
+                                 share_of_all_faults=("fault", "sum"), recordings=("rec", "nunique"),
+                                 from_engine_flights=("type", lambda t: (t == "engine").mean()),
+                                 from_no_fault_flights=("type", lambda t: (t == "no_fault").mean()))
+prof["share_of_all_faults"] = prof["share_of_all_faults"] / ytr.sum()
+display(prof.sort_values("fault_rate", ascending=False).round(3))
+prof.to_csv(ART / "cluster_profile.csv")
+
+st_te = enc_show.predict(Xte[:, :NF])
+rate = prof["fault_rate"]
+print("PR-AUC of 'fault rate of my cluster': training (in-sample)",
+      round(M.score_ranking(ytr, rate.loc[st_tr].to_numpy())["pr_auc"], 3),
+      "| test", round(M.score_ranking(yte, rate.reindex(st_te).fillna(RHO_TRAIN).to_numpy())["pr_auc"], 3))
+
+fig, axes = plt.subplots(1, 3, figsize=(14, 3.8))
+axes[0].plot(sil.index, sil.silhouette, "o-"); axes[0].set_xlabel("k"); axes[0].set_ylabel("silhouette")
+axes[0].set_title("Silhouette (training sample)", fontsize=9)
+pts = Z_tr[sil_idx]
+axes[1].scatter(pts[:, 0], pts[:, 1], c=st_tr[sil_idx], cmap="tab20", s=4)
+axes[1].set_title(f"K-Means states (k={K_SHOW}), PCA 1-2", fontsize=9)
+yy = ytr[sil_idx]
+axes[2].scatter(pts[yy == 0, 0], pts[yy == 0, 1], s=4, c="lightgray", label="no active fault")
+axes[2].scatter(pts[yy == 1, 0], pts[yy == 1, 1], s=4, c="crimson", label="fault active")
+axes[2].set_title("Same points, coloured by label", fontsize=9); axes[2].legend(fontsize=7, markerscale=3)
+for a_ in axes[1:]:
+    a_.set_xlabel("PC 1"); a_.set_ylabel("PC 2")
+savefig(fig, "clustering_states")
+checkpoint("clustering")
+""")
+md(r"""
+**Reading the clustering.** A cluster with a high fault rate is a flight state that mostly occurs while a fault is active. If faults were spread evenly over all clusters, the states would carry no fault information; the profile table shows how concentrated they are, and over how many recordings each cluster is spread.
+A cluster drawn from only one or two recordings describes those flights rather than a general fault state. The PR-AUC of "fault rate of my cluster" is the simplest clustering-only detector. It appears as the model `KMeansClusterRate` in Section 14, where it is refitted per fold and judged out-of-fold.
+""")
+
 # =========================================================================== 13
 md(r"""
 ## 13. Baseline Models
 
 * **Rule baseline**: a single hand-set limit on the 3 s mean absolute roll residual, with its threshold chosen on the training data. This resembles a fixed residual alarm.
 * **Logistic Regression** (scaled, class-weighted): interpretable linear model.
-* **Random Forest** (class-weighted): non-linear, robust to scale.
-* **HistGradientBoosting** (class-weighted): boosted trees.
+* **K-Means cluster fault rate** (`KMeansClusterRate`): the fault probability of a window is the Laplace-smoothed fault rate of its cluster (Section 12b).
+* **Frequent pattern mining, FP-Growth** (`FPGrowthRules`). Each window is a **transaction**: its K-Means state (`state=C3`) plus the low/mid/high tertile of the `top_k` features that best separate the classes on the training fold (`roll_res__absmean3s=hi`). FP-Growth mines the frequent itemsets among the fault-active transactions (support ≥ `min_support`, at most 3 items). Each itemset $X$ becomes a class-association rule $X \Rightarrow \text{FAULT}$ with confidence $\hat P(\text{fault}\mid X)=(n_{fault,X}+1)/(n_X+2)$, counted on all training windows. Rules are kept only if their confidence exceeds the base rate. A window's score is the confidence of the strongest rule it matches.
+* **Apriori** finds exactly the same frequent itemsets as FP-Growth; only the search differs (candidate generation vs. FP-tree). Section 14 checks this on the training data and compares their run times. The classifier is therefore listed once.
+* **Sequential pattern mining, GSP** (`GSPSequenceRules`). Each window is a **sequence** of K-Means states of the last 6 decision steps (2.5 s back to now, oldest first). GSP is the **Apriori principle applied to sequences**: length-$k+1$ candidates are joined from frequent length-$k$ patterns and pruned unless all their sub-patterns are frequent. It mines the frequent subsequences (gaps allowed, up to 4 elements) of the fault-active windows, e.g. $\langle C2, C7, C7\rangle$. The rules are scored as above.
 
-Imbalance is handled with class weights rather than SMOTE. SMOTE would interpolate between strongly overlapping windows and blur flight boundaries. The probabilities are then re-calibrated (Section 16).
-All imputation and scaling is fitted inside the pipelines on the training folds only.
+Imbalance: Logistic Regression uses class weights rather than SMOTE. SMOTE would interpolate between strongly overlapping windows and blur flight boundaries. The pattern models mine the fault class directly, and their confidences are smoothed rates. All probabilities are then re-calibrated (Section 16).
+Imputation, scaling, clustering, discretisation and mining are all fitted inside the pipelines on the training folds only.
 """)
 code(r"""
 rule_feat = FEATURES.index("roll_res__absmean3s")
@@ -423,7 +499,7 @@ rule_oof = TR[FEATURES[rule_feat]].fillna(0).to_numpy()
 # computed directly (it is not a probability, so no Brier score).
 print("rule baseline (|roll residual| 3 s mean), training PR-AUC:",
       round(M.score_ranking(ytr, rule_oof)["pr_auc"], 3))
-models = M.make_models(seed=SEED, small=SMOKE)
+models = M.make_models(seed=SEED, small=SMOKE, n_features=len(FEATURES), n_lags=SEQ_LAGS, feature_names=FEATURES)
 base_rows = {}
 for name, mdl in models.items():
     t0 = time.time()
@@ -459,9 +535,9 @@ fitted = {n: m.fit(Xtr, ytr) for n, m in best_models.items()}
 test_raw = {n: m.predict_proba(Xte)[:, 1] for n, m in fitted.items()}
 for n, p in test_raw.items():
     assert p.shape == (len(TE),) and np.all((p >= 0) & (p <= 1))
-Z = fitted[BEST][:-1].transform(Xte)
-assert np.isfinite(Z).all(), "NaN/inf reached the classifier"
-print("model input after preprocessing: finite, shape", Z.shape)
+Z = fitted["LogisticRegression"][:-1].transform(Xte)
+assert np.isfinite(Z).all(), "NaN/inf reached the logistic regression"
+print("logistic-regression input after preprocessing: finite, shape", Z.shape)
 
 def seq_bootstrap_ci(df, p, metric, n=300, seed=SEED):
     rng = np.random.default_rng(seed); seqs_ = df.sequence.unique(); idx = df.groupby("sequence").indices
@@ -481,6 +557,33 @@ cmp.loc["Rule |roll res|", ["test_pr_auc", "test_roc_auc"]] = [
     M.score_ranking(yte, TE[FEATURES[rule_feat]].fillna(0).to_numpy())[k] for k in ["pr_auc", "roc_auc"]]
 display(cmp)
 cmp.to_csv(ART / "model_comparison.csv")
+""")
+code(r"""
+# What did the pattern miners find? (final models, fitted on all training recordings)
+fpm, spm = fitted["FPGrowthRules"][-1], fitted["GSPSequenceRules"][-1]
+print(f"FP-Growth: {fpm.n_itemsets_} frequent itemsets in fault windows, {len(fpm.rules_)} rules kept "
+      f"(n_clusters={fpm.n_clusters}, top_k={fpm.top_k}, min_support={fpm.min_support})")
+display(fpm.rules_table(10).round(3))
+print(f"GSP: {spm.n_patterns_} frequent state subsequences in fault windows, {len(spm.rules_)} rules kept "
+      f"(n_clusters={spm.n_clusters}, min_support={spm.min_support})")
+display(spm.rules_table(10).round(3))
+fpm.rules_table(50).to_csv(ART / "rules_fpgrowth_top50.csv", index=False)
+spm.rules_table(50).to_csv(ART / "rules_gsp_top50.csv", index=False)
+
+# Apriori vs FP-Growth on the same transactions: same itemsets and supports, different run time.
+T_fault = fpm.transactions(Xtr[:, :len(FEATURES)])[ytr == 1]
+mine_rows, mined = [], {}
+for miner in ["apriori", "fpgrowth"]:
+    t0 = time.perf_counter()
+    fi = P.mine_frequent_itemsets(T_fault, fpm.min_support, fpm.max_len, miner)
+    mine_rows.append({"miner": miner, "itemsets": len(fi), "seconds": time.perf_counter() - t0})
+    mined[miner] = dict(zip(fi.itemsets, fi.support))
+assert mined["apriori"].keys() == mined["fpgrowth"].keys()
+assert all(abs(mined["apriori"][k] - mined["fpgrowth"][k]) < 1e-12 for k in mined["apriori"])
+mine_cmp = pd.DataFrame(mine_rows).set_index("miner"); display(mine_cmp.round(3))
+mine_cmp.to_csv(ART / "apriori_vs_fpgrowth.csv")
+print(f"Apriori and FP-Growth return identical itemsets and supports on {len(T_fault)} fault transactions "
+      f"x {T_fault.shape[1]} items, so the classifier built from them is identical.")
 """)
 code(r"""
 from sklearn.metrics import precision_recall_curve
@@ -661,7 +764,7 @@ keep_rows = ~TRv.transition.to_numpy()
 p_val_all[keep_rows] = p_val
 # transition rows of training flights get OOF predictions from the same folds' models for replay
 if (~keep_rows).any():
-    Xtv = TRv[FEATURES].to_numpy(); gtv = TRv.recording_id.to_numpy()
+    Xtv = TRv[MODEL_COLS].to_numpy(); gtv = TRv.recording_id.to_numpy()
     for tr_i, va_i in folds:
         recs_va = set(gtr[va_i]); recs_tr = set(gtr[tr_i])
         mdl = clone(best_models[BEST]).fit(Xtr[tr_i], ytr[tr_i])
@@ -844,7 +947,8 @@ md(r"""
 7. **Missing airspeed** in most sequences removes a physically important engine-failure cue (loss of airspeed). Ground speed and acceleration partly replace it.
 
 8. **Per-decision vs per-mission economics.** The rule $p>K/(B+K)$ is applied to each 0.5 s decision independently. Over a mission, false aborts accumulate. Section 20 shows that the region where the ML policy beats the simple policies is therefore a **band of B/K values**, not "everything above a break-even point". A persistence rule (k consecutive alarms, chosen on validation flights) reduces this effect but does not remove it.
-9. **The test set is small** (15 sequences). It has no elevator fault, only two aileron faults (both caused false aborts before onset in the reference scenario), and all its emergency-trajectory sequences are engine faults. The emergency-trajectory ablation is therefore confounded with fault type.
+9. **The test set is small** (15 sequences). It has no elevator fault, only two aileron faults, and all its emergency-trajectory sequences are engine faults. The emergency-trajectory ablation is therefore confounded with fault type.
+10. **Pattern models discretise.** The frequent-pattern items are tertiles of a few features plus K-Means states, and the sequential patterns see only states. This makes the rules readable, but it discards detail that a model on the continuous features can use. The states are refitted per training fold, so the state numbers (C3, C7, ...) differ between folds and only have meaning inside one fitted model.
 
 **Conclusion of the economic analysis.** The ML policy can only be **conditionally** beneficial, for the B/K bands listed in Section 20 under the assumed prevalence and mission length. When the false-alarm rate is set to its 95% upper bound, those bands shrink or disappear.
 This is a **simulated expected value** under stated assumptions, not a measured profit.
@@ -881,7 +985,7 @@ RUN["peak_rss_mb"] = round(max(RUN["peak_rss_mb"], PROC.memory_info().rss / 1e6)
 results = {"env": env, "run": RUN, "selected_model": BEST, "calibration": CAL_METHOD, "persistence_k": K_PERSIST,
            "rho_train": RHO_TRAIN, "n_sequences": int(grid.sequence.nunique()), "n_recordings": int(grid.recording_id.nunique()),
            "train_recordings": sorted(train_recs), "test_recordings": sorted(test_recs),
-           "excluded_signals": excluded, "n_features": len(FEATURES),
+           "excluded_signals": excluded, "n_features": len(FEATURES), "seq_lags": SEQ_LAGS,
            "test_metrics": {k: (float(v) if not isinstance(v, tuple) else list(map(float, v))) for k, v in best_row.items()},
            "test_event_summary_reference": {k: (list(map(float, v)) if isinstance(v, tuple) else float(v)) for k, v in s_te.items()},
            "reference_scenario": {**REF, "mission_h": REF_T_H, "d_max_s": REF_DMAX, "illustrative": True}}

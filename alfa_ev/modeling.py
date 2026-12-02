@@ -1,4 +1,8 @@
-"""Recording-level splitting, model definitions, grouped cross-validation and calibration."""
+"""Recording-level splitting, model definitions, grouped cross-validation and calibration.
+
+Model families: Logistic Regression, K-Means cluster fault rate, FP-Growth class-association
+rules and GSP sequential-pattern rules (see ``patterns.py``).
+"""
 from __future__ import annotations
 
 import itertools
@@ -6,7 +10,6 @@ import itertools
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
-from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
@@ -14,6 +17,8 @@ from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_s
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
+
+from . import patterns as P
 
 SEED = 42
 
@@ -48,28 +53,37 @@ def recording_split(seq_table: pd.DataFrame, test_size: float = 1 / 3, seed: int
     raise RuntimeError("No fold satisfies the minimum test composition; relax min_test")
 
 
-def make_models(seed: int = SEED, n_jobs: int = -1, small: bool = False) -> dict:
-    """Candidate pipelines. Imputation happens inside the pipeline (fit on training folds)."""
-    n_trees = 100 if small else 300
+def make_models(seed: int = SEED, n_jobs: int = -1, small: bool = False, n_features: int | None = None,
+                n_lags: int = 0, feature_names: list[str] | None = None) -> dict:
+    """Candidate pipelines. Everything is fitted inside the pipeline on the training folds.
+
+    X holds the current-window features (first ``n_features`` columns) followed by ``n_lags``
+    lag blocks (see ``patterns.add_lag_blocks``). Only the sequential-pattern model reads
+    the lag blocks; the others select the current window. ``n_features=None`` means X is the
+    current window only. ``small`` and ``n_jobs`` are kept for API compatibility.
+    """
+    sel = lambda: P.Block(n_features)  # noqa: E731
     return {
         "LogisticRegression": Pipeline([
+            ("select", sel()),
             ("impute", SimpleImputer(strategy="median")),
             ("scale", StandardScaler()),
             ("clf", LogisticRegression(class_weight="balanced", max_iter=5000, C=0.1,
                                        random_state=seed)),
         ]),
-        "RandomForest": Pipeline([
-            ("impute", SimpleImputer(strategy="median")),
-            ("clf", RandomForestClassifier(n_estimators=n_trees, min_samples_leaf=5,
-                                           max_features="sqrt", class_weight="balanced_subsample",
-                                           n_jobs=n_jobs, random_state=seed)),
+        "KMeansClusterRate": Pipeline([
+            ("select", sel()),
+            ("clf", P.ClusterRateClassifier(n_clusters=8, seed=seed)),
         ]),
-        "HistGradientBoosting": Pipeline([
-            ("impute", SimpleImputer(strategy="median")),
-            ("clf", HistGradientBoostingClassifier(learning_rate=0.1, max_leaf_nodes=15,
-                                                   l2_regularization=1.0, max_iter=100,
-                                                   early_stopping=False,
-                                                   class_weight="balanced", random_state=seed)),
+        "FPGrowthRules": Pipeline([
+            ("select", sel()),
+            ("clf", P.FrequentPatternClassifier(n_clusters=8, top_k=10, min_support=0.1, miner="fpgrowth",
+                                                feature_names=feature_names, seed=seed)),
+        ]),
+        "GSPSequenceRules": Pipeline([
+            ("select", P.Block(None)),
+            ("clf", P.SequentialPatternClassifier(n_clusters=8, n_lags=n_lags, n_features=n_features,
+                                                  min_support=0.1, seed=seed)),
         ]),
     }
 
@@ -78,16 +92,16 @@ def param_grids(small: bool = False) -> dict:
     if small:
         return {
             "LogisticRegression": {"clf__C": [0.01, 0.1]},
-            "RandomForest": {"clf__min_samples_leaf": [5, 20]},
-            "HistGradientBoosting": {"clf__max_leaf_nodes": [7]},
+            "KMeansClusterRate": {"clf__n_clusters": [4, 8]},
+            "FPGrowthRules": {"clf__min_support": [0.1]},
+            "GSPSequenceRules": {"clf__min_support": [0.1]},
         }
     return {
         "LogisticRegression": {"clf__C": [0.001, 0.01, 0.1, 1.0]},
-        "RandomForest": {"clf__min_samples_leaf": [2, 5, 20, 50], "clf__max_features": ["sqrt", 0.3]},
-        # HGB fits take ~9 s each on the development laptop, so its grid is kept small
-        # (4 combinations x 5 folds). Early stopping is off: its internal validation split
-        # is row-random and would mix windows of the same flight.
-        "HistGradientBoosting": {"clf__max_leaf_nodes": [7, 15], "clf__min_samples_leaf": [20, 100]},
+        "KMeansClusterRate": {"clf__n_clusters": [4, 8, 16, 32]},
+        "FPGrowthRules": {"clf__n_clusters": [8, 16], "clf__top_k": [10, 20],
+                          "clf__min_support": [0.05, 0.15]},
+        "GSPSequenceRules": {"clf__n_clusters": [8, 16, 32], "clf__min_support": [0.05, 0.15]},
     }
 
 
