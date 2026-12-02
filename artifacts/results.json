@@ -12,51 +12,51 @@
   "smoke_mode": false
  },
  "run": {
-  "t_start": 1796242520.2188997,
-  "peak_rss_mb": 717.4,
+  "t_start": 1796243866.3933518,
+  "peak_rss_mb": 734.7,
   "sections": {
    "environment": {
     "elapsed_s": 0.0,
-    "rss_mb": 229.9
+    "rss_mb": 230.0
    },
    "loading": {
-    "elapsed_s": 0.6,
-    "rss_mb": 258.7
+    "elapsed_s": 0.2,
+    "rss_mb": 258.0
    },
    "features": {
-    "elapsed_s": 8.4,
-    "rss_mb": 407.3
+    "elapsed_s": 2.9,
+    "rss_mb": 407.7
    },
    "clustering": {
-    "elapsed_s": 13.3,
-    "rss_mb": 580.2
+    "elapsed_s": 5.0,
+    "rss_mb": 579.9
    },
    "baselines": {
-    "elapsed_s": 23.3,
-    "rss_mb": 589.6
+    "elapsed_s": 26.5,
+    "rss_mb": 603.8
    },
    "tuning": {
-    "elapsed_s": 100.7,
-    "rss_mb": 598.0
+    "elapsed_s": 134.6,
+    "rss_mb": 608.8
    },
    "calibration": {
-    "elapsed_s": 107.2,
-    "rss_mb": 604.5
+    "elapsed_s": 147.1,
+    "rss_mb": 621.4
    },
    "economic_evaluation": {
-    "elapsed_s": 110.6,
-    "rss_mb": 708.6
+    "elapsed_s": 167.2,
+    "rss_mb": 730.0
    },
    "sensitivity": {
-    "elapsed_s": 113.7,
-    "rss_mb": 717.3
+    "elapsed_s": 168.7,
+    "rss_mb": 734.6
    }
   },
-  "t_total_s": 113.7
+  "t_total_s": 168.8
  },
- "selected_model": "LogisticRegression",
- "calibration": "isotonic",
- "persistence_k": 4,
+ "selected_model": "GRU",
+ "calibration": "none",
+ "persistence_k": 2,
  "rho_train": 0.14683503318763153,
  "n_sequences": 46,
  "n_recordings": 30,
@@ -110,14 +110,14 @@
  "n_features": 166,
  "seq_lags": 5,
  "test_metrics": {
-  "val_pr_auc": 0.7059913029725093,
-  "test_pr_auc": 0.7725924247240762,
-  "test_roc_auc": 0.8517149119865588,
-  "test_brier": 0.07441965479405457,
+  "val_pr_auc": 0.7244791055113657,
+  "test_pr_auc": 0.8450656271522964,
+  "test_roc_auc": 0.9372001948402626,
+  "test_brier": 0.074768310749817,
   "test_prevalence": 0.17718794835007173,
   "test_pr_auc_95ci": [
-   0.63,
-   0.851
+   0.709,
+   0.916
   ]
  },
  "test_event_summary_reference": {
@@ -140,8 +140,8 @@
    0.0,
    11.578000030348882
   ],
-  "median_delay_s": 5.9214866161346436,
-  "max_delay_s": 10.624470949172974
+  "median_delay_s": 3.92968487739563,
+  "max_delay_s": 10.124471426010132
  },
  "reference_scenario": {
   "B": 100.0,

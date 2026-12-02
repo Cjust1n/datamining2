@@ -484,12 +484,17 @@ md(r"""
 
 * **Rule baseline**: a single hand-set limit on the 3 s mean absolute roll residual, with its threshold chosen on the training data. This resembles a fixed residual alarm.
 * **Logistic Regression** (scaled, class-weighted): interpretable linear model.
+* **KNN** (`KNN`, scaled features): the fault probability is the (optionally distance-weighted) share of faults among the $k$ nearest training windows. Distances in 166 dimensions are dominated by many weak features, and neighbouring windows of one flight are near-duplicates, so KNN is expected to struggle across recordings.
+* **ANN** (`ANN_MLP`, scikit-learn `MLPClassifier`): a feed-forward network with ReLU hidden layers, trained with Adam and L2 penalty `alpha`. Early stopping is off, because its internal validation split is row-random and would mix windows of the same flight.
+* **GRU** (`GRU`, recurrent network): reads the current window and its 5 lag blocks as a sequence of 6 feature vectors (oldest first, 0.5 s apart):
+  $z_t=\sigma(x_tW_z+h_{t-1}U_z+b_z)$, $r_t=\sigma(x_tW_r+h_{t-1}U_r+b_r)$, $n_t=\tanh(x_tW_n+r_t\odot h_{t-1}U_n+b_n)$, $h_t=(1-z_t)\odot n_t+z_t\odot h_{t-1}$, $p=\sigma(h_Tw+b)$.
+  PyTorch is blocked on the development machine by Windows Application Control, so the GRU is implemented in NumPy (`alfa_ev/neural.py`: backpropagation through time, Adam, class-weighted cross-entropy). Its gradient is checked against finite differences in the tests. The number of epochs is fixed (30), for the same reason as the MLP.
 * **K-Means cluster fault rate** (`KMeansClusterRate`): the fault probability of a window is the Laplace-smoothed fault rate of its cluster (Section 12b).
 * **Frequent pattern mining, FP-Growth** (`FPGrowthRules`). Each window is a **transaction**: its K-Means state (`state=C3`) plus the low/mid/high tertile of the `top_k` features that best separate the classes on the training fold (`roll_res__absmean3s=hi`). FP-Growth mines the frequent itemsets among the fault-active transactions (support ≥ `min_support`, at most 3 items). Each itemset $X$ becomes a class-association rule $X \Rightarrow \text{FAULT}$ with confidence $\hat P(\text{fault}\mid X)=(n_{fault,X}+1)/(n_X+2)$, counted on all training windows. Rules are kept only if their confidence exceeds the base rate. A window's score is the confidence of the strongest rule it matches.
 * **Apriori** finds exactly the same frequent itemsets as FP-Growth; only the search differs (candidate generation vs. FP-tree). Section 14 checks this on the training data and compares their run times. The classifier is therefore listed once.
 * **Sequential pattern mining, GSP** (`GSPSequenceRules`). Each window is a **sequence** of K-Means states of the last 6 decision steps (2.5 s back to now, oldest first). GSP is the **Apriori principle applied to sequences**: length-$k+1$ candidates are joined from frequent length-$k$ patterns and pruned unless all their sub-patterns are frequent. It mines the frequent subsequences (gaps allowed, up to 4 elements) of the fault-active windows, e.g. $\langle C2, C7, C7\rangle$. The rules are scored as above.
 
-Imbalance: Logistic Regression uses class weights rather than SMOTE. SMOTE would interpolate between strongly overlapping windows and blur flight boundaries. The pattern models mine the fault class directly, and their confidences are smoothed rates. All probabilities are then re-calibrated (Section 16).
+Imbalance: Logistic Regression and the GRU use class weights rather than SMOTE (scikit-learn's MLP and KNN have no class weights; calibration corrects their probabilities). SMOTE would interpolate between strongly overlapping windows and blur flight boundaries. The pattern models mine the fault class directly, and their confidences are smoothed rates. All probabilities are then re-calibrated (Section 16).
 Imputation, scaling, clustering, discretisation and mining are all fitted inside the pipelines on the training folds only.
 """)
 code(r"""
@@ -617,8 +622,12 @@ cv_cal = pd.DataFrame({n: M.crossfit_calibration_brier(best_oof[n], ytr, folds) 
 display(cv_cal.round(4).rename_axis("validation Brier (cross-fitted)"))
 CAL_METHOD = cv_cal.loc[BEST].idxmin()
 print(f"calibration method for {BEST} chosen on validation folds:", CAL_METHOD)
-fig, axes = plt.subplots(1, len(fitted), figsize=(4.2 * len(fitted), 3.8))
-for ax, n in zip(np.atleast_1d(axes), fitted):
+n_cols = 4
+n_rows = int(np.ceil(len(fitted) / n_cols))
+fig, axes = plt.subplots(n_rows, n_cols, figsize=(4.2 * n_cols, 3.6 * n_rows), squeeze=False)
+for ax in axes.ravel()[len(fitted):]:
+    ax.set_visible(False)
+for ax, n in zip(axes.ravel(), fitted):
     for method in ["none", "sigmoid", "isotonic"]:
         fr, mp = calibration_curve(yte, calibrated_test[(n, method)], n_bins=8, strategy="quantile")
         ax.plot(mp, fr, "o-", ms=3, label=method)

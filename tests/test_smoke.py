@@ -23,6 +23,7 @@ from alfa_ev import evaluation as E  # noqa: E402
 from alfa_ev import features as F  # noqa: E402
 from alfa_ev import leakage as L  # noqa: E402
 from alfa_ev import modeling as M  # noqa: E402
+from alfa_ev import neural as NN  # noqa: E402
 from alfa_ev import patterns as P  # noqa: E402
 
 ROOT = D.default_data_root()
@@ -201,7 +202,8 @@ def test_model_outputs_are_probabilities(small_grid):
     tr = X[X["sequence"] != RUDDER_SEQ]
     te = X[X["sequence"] == RUDDER_SEQ]
     models = M.make_models(small=True, n_jobs=1, n_features=len(names), n_lags=3, feature_names=names)
-    assert set(models) == {"LogisticRegression", "KMeansClusterRate", "FPGrowthRules", "GSPSequenceRules"}
+    assert set(models) == {"LogisticRegression", "KNN", "ANN_MLP", "GRU", "KMeansClusterRate", "FPGrowthRules",
+                           "GSPSequenceRules"}
     for name, mdl in models.items():
         mdl.fit(tr[cols].to_numpy(), tr["fault_active"].to_numpy())
         p = mdl.predict_proba(te[cols].to_numpy())
@@ -236,6 +238,27 @@ def test_apriori_and_fpgrowth_find_the_same_itemsets(small_grid):
     b = P.mine_frequent_itemsets(T, 0.1, 3, "fpgrowth")
     da, db = dict(zip(a.itemsets, a.support)), dict(zip(b.itemsets, b.support))
     assert da.keys() == db.keys() and all(abs(da[k] - db[k]) < 1e-12 for k in da)
+
+
+def test_gru_gradient_matches_finite_differences():
+    # pure arithmetic on random arrays (not ALFA data)
+    rng = np.random.default_rng(0)
+    Pm = NN.init_params(5, 4, rng)
+    for k in Pm:
+        Pm[k] = Pm[k] + rng.normal(0, 0.3, Pm[k].shape)
+    X = rng.normal(size=(7, 3, 5))
+    y = (rng.random(7) > 0.5).astype(float)
+    sw = rng.random(7) + 0.5
+    _, G = NN.loss_and_grad(Pm, X, y, sw, 0.01)
+    for k in Pm:
+        for idx in np.ndindex(Pm[k].shape):
+            old = Pm[k][idx]
+            Pm[k][idx] = old + 1e-6
+            lp, _ = NN.loss_and_grad(Pm, X, y, sw, 0.01)
+            Pm[k][idx] = old - 1e-6
+            lm, _ = NN.loss_and_grad(Pm, X, y, sw, 0.01)
+            Pm[k][idx] = old
+            assert abs((lp - lm) / 2e-6 - G[k][idx]) < 1e-7, (k, idx)
 
 
 def test_gsp_on_hand_written_sequences():

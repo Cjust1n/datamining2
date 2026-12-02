@@ -1,13 +1,13 @@
-rho_m,B/K,FPGrowthRules,GSPSequenceRules,KMeansClusterRate,LogisticRegression,best model by EV
-0.0001,10,0.0,0.0,0.0,0.0,tie: LogisticRegression/KMeansClusterRate/FPGrowthRules/GSPSequenceRules
-0.0001,100,0.0,0.0,0.0,0.0,tie: LogisticRegression/KMeansClusterRate/FPGrowthRules/GSPSequenceRules
-0.0001,1000,0.0,0.0,0.0,0.002702702702702703,LogisticRegression
-0.001,10,0.0,0.0,0.0,0.0,tie: LogisticRegression/KMeansClusterRate/FPGrowthRules/GSPSequenceRules
-0.001,100,0.0,0.0,0.0,0.002702702702702703,LogisticRegression
-0.001,1000,0.0,0.0,0.0,0.2531219859565448,LogisticRegression
-0.01,10,0.0,0.0,0.0,0.002702702702702703,LogisticRegression
-0.01,100,0.0,0.0,0.0,0.25076046634870164,LogisticRegression
-0.01,1000,4.005,4.005,4.005,3.3877094925808158,tie: KMeansClusterRate/FPGrowthRules/GSPSequenceRules
-0.1,10,0.0,0.0,0.0,0.24116487811340753,LogisticRegression
-0.1,100,4.05,4.05,4.05,3.4779179915209335,tie: KMeansClusterRate/FPGrowthRules/GSPSequenceRules
-0.1,1000,49.05,49.05,49.05,49.05,tie: LogisticRegression/KMeansClusterRate/FPGrowthRules/GSPSequenceRules
+rho_m,B/K,ANN_MLP,FPGrowthRules,GRU,GSPSequenceRules,KMeansClusterRate,KNN,LogisticRegression,best model by EV
+0.0001,10,0.0,0.0,0.0,0.0,0.0,0.0,0.0,tie: LogisticRegression/KNN/ANN_MLP/GRU/KMeansClusterRate/FPGrowthRules/GSPSequenceRules
+0.0001,100,0.0,0.0,0.0,0.0,0.0,0.0,0.0,tie: LogisticRegression/KNN/ANN_MLP/GRU/KMeansClusterRate/FPGrowthRules/GSPSequenceRules
+0.0001,1000,0.0,0.0,0.0,0.0,0.0,0.0,0.002702702702702703,LogisticRegression
+0.001,10,0.0,0.0,0.0,0.0,0.0,0.0,0.0,tie: LogisticRegression/KNN/ANN_MLP/GRU/KMeansClusterRate/FPGrowthRules/GSPSequenceRules
+0.001,100,0.0,0.0,0.0,0.0,0.0,0.0,0.002702702702702703,LogisticRegression
+0.001,1000,0.15143451907790142,0.0,0.0,0.0,0.0,0.0,0.2531219859565448,LogisticRegression
+0.01,10,0.0,0.0,0.0,0.0,0.0,0.0,0.002702702702702703,LogisticRegression
+0.01,100,0.15146760731319553,0.0,0.0,0.0,0.0,0.0,0.25076046634870164,LogisticRegression
+0.01,1000,4.005,4.005,4.005,4.005,4.005,4.005,3.3877094925808158,tie: KNN/ANN_MLP/GRU/KMeansClusterRate/FPGrowthRules/GSPSequenceRules
+0.1,10,0.1505200052994171,0.0,0.0,0.0,0.0,0.0,0.24116487811340753,LogisticRegression
+0.1,100,4.05,4.05,4.05,4.05,4.05,4.05,3.4779179915209335,tie: KNN/ANN_MLP/GRU/KMeansClusterRate/FPGrowthRules/GSPSequenceRules
+0.1,1000,49.05,49.05,49.05,49.05,49.05,49.05,49.05,tie: LogisticRegression/KNN/ANN_MLP/GRU/KMeansClusterRate/FPGrowthRules/GSPSequenceRules

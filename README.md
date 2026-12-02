@@ -26,6 +26,7 @@ ALFA faults are injected suddenly by firmware, with no degradation beforehand.
 | `alfa_ev/features.py` | Causal trailing-window features (3 s window, 0.5 s decisions) |
 | `alfa_ev/leakage.py` | Measured audit of injection artefacts and unusable signals |
 | `alfa_ev/modeling.py` | Recording-level split, models, grouped CV, tuning, calibration |
+| `alfa_ev/neural.py` | NumPy GRU classifier (BPTT, Adam); used because PyTorch is blocked by Application Control |
 | `alfa_ev/patterns.py` | K-Means flight states, FP-Growth/Apriori frequent-pattern rules, GSP sequential-pattern rules |
 | `alfa_ev/ev.py` | `expected_value_decision`, decision threshold, deployment prior adjustment |
 | `alfa_ev/evaluation.py` | Decision-level and flight/event-level economic evaluation |

@@ -1,6 +1,6 @@
 """Recording-level splitting, model definitions, grouped cross-validation and calibration.
 
-Model families: Logistic Regression, K-Means cluster fault rate, FP-Growth class-association
+Model families: Logistic Regression, KNN, ANN (MLP), GRU (NumPy, see ``neural.py``), K-Means cluster fault rate, FP-Growth class-association
 rules and GSP sequential-pattern rules (see ``patterns.py``).
 """
 from __future__ import annotations
@@ -13,11 +13,14 @@ from sklearn.base import clone
 from sklearn.impute import SimpleImputer
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.neural_network import MLPClassifier
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
+from . import neural as NN
 from . import patterns as P
 
 SEED = 42
@@ -71,6 +74,26 @@ def make_models(seed: int = SEED, n_jobs: int = -1, small: bool = False, n_featu
             ("clf", LogisticRegression(class_weight="balanced", max_iter=5000, C=0.1,
                                        random_state=seed)),
         ]),
+        "KNN": Pipeline([
+            ("select", sel()),
+            ("impute", SimpleImputer(strategy="median")),
+            ("scale", StandardScaler()),
+            ("clf", KNeighborsClassifier(n_neighbors=50, weights="distance")),
+        ]),
+        "ANN_MLP": Pipeline([
+            ("select", sel()),
+            ("impute", SimpleImputer(strategy="median")),
+            ("scale", StandardScaler()),
+            # early stopping is off: its internal validation split is row-random and would mix
+            # windows of the same flight; the number of iterations is fixed instead.
+            ("clf", MLPClassifier(hidden_layer_sizes=(64, 32), alpha=1e-2, max_iter=200,
+                                  early_stopping=False, random_state=seed)),
+        ]),
+        "GRU": Pipeline([
+            ("select", P.Block(None)),
+            ("clf", NN.GRUClassifier(n_lags=n_lags, n_features=n_features, hidden=32, epochs=30,
+                                     seed=seed)),
+        ]),
         "KMeansClusterRate": Pipeline([
             ("select", sel()),
             ("clf", P.ClusterRateClassifier(n_clusters=8, seed=seed)),
@@ -92,12 +115,18 @@ def param_grids(small: bool = False) -> dict:
     if small:
         return {
             "LogisticRegression": {"clf__C": [0.01, 0.1]},
+            "KNN": {"clf__n_neighbors": [25]},
+            "ANN_MLP": {"clf__alpha": [1e-2]},
+            "GRU": {"clf__hidden": [16], "clf__epochs": [10]},
             "KMeansClusterRate": {"clf__n_clusters": [4, 8]},
             "FPGrowthRules": {"clf__min_support": [0.1]},
             "GSPSequenceRules": {"clf__min_support": [0.1]},
         }
     return {
         "LogisticRegression": {"clf__C": [0.001, 0.01, 0.1, 1.0]},
+        "KNN": {"clf__n_neighbors": [15, 50, 150], "clf__weights": ["uniform", "distance"]},
+        "ANN_MLP": {"clf__hidden_layer_sizes": [(32,), (64, 32)], "clf__alpha": [1e-2, 1.0]},
+        "GRU": {"clf__hidden": [16, 32], "clf__l2": [1e-4, 1e-2]},
         "KMeansClusterRate": {"clf__n_clusters": [4, 8, 16, 32]},
         "FPGrowthRules": {"clf__n_clusters": [8, 16], "clf__top_k": [10, 20],
                           "clf__min_support": [0.05, 0.15]},

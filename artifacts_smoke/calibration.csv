@@ -2,6 +2,15 @@
 LogisticRegression,none,0.0762,0.13,0.1535
 LogisticRegression,sigmoid,0.0832,0.1544,0.1535
 LogisticRegression,isotonic,0.0853,0.1556,0.1535
+KNN,none,0.102,0.1194,0.1535
+KNN,sigmoid,0.1296,0.1924,0.1535
+KNN,isotonic,0.1224,0.1831,0.1535
+ANN_MLP,none,0.1067,0.0489,0.1535
+ANN_MLP,sigmoid,0.1,0.1465,0.1535
+ANN_MLP,isotonic,0.1056,0.1151,0.1535
+GRU,none,0.0928,0.2398,0.1535
+GRU,sigmoid,0.1192,0.1762,0.1535
+GRU,isotonic,0.1084,0.1666,0.1535
 KMeansClusterRate,none,0.1247,0.1646,0.1535
 KMeansClusterRate,sigmoid,0.132,0.1941,0.1535
 KMeansClusterRate,isotonic,0.1219,0.1727,0.1535

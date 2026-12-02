@@ -12,47 +12,47 @@
   "smoke_mode": true
  },
  "run": {
-  "t_start": 1796242468.5758588,
-  "peak_rss_mb": 467.7,
+  "t_start": 1796243843.6405718,
+  "peak_rss_mb": 477.6,
   "sections": {
    "environment": {
     "elapsed_s": 0.0,
-    "rss_mb": 230.1
+    "rss_mb": 230.8
    },
    "loading": {
-    "elapsed_s": 4.3,
-    "rss_mb": 250.1
+    "elapsed_s": 0.2,
+    "rss_mb": 245.2
    },
    "features": {
-    "elapsed_s": 11.5,
-    "rss_mb": 326.7
+    "elapsed_s": 1.8,
+    "rss_mb": 324.0
    },
    "clustering": {
-    "elapsed_s": 13.9,
-    "rss_mb": 399.4
+    "elapsed_s": 2.7,
+    "rss_mb": 396.2
    },
    "baselines": {
-    "elapsed_s": 19.0,
-    "rss_mb": 411.1
+    "elapsed_s": 8.1,
+    "rss_mb": 413.8
    },
    "tuning": {
-    "elapsed_s": 24.7,
-    "rss_mb": 411.5
+    "elapsed_s": 11.6,
+    "rss_mb": 417.5
    },
    "calibration": {
-    "elapsed_s": 31.6,
-    "rss_mb": 417.7
+    "elapsed_s": 15.0,
+    "rss_mb": 432.3
    },
    "economic_evaluation": {
-    "elapsed_s": 34.7,
-    "rss_mb": 456.0
+    "elapsed_s": 15.8,
+    "rss_mb": 466.0
    },
    "sensitivity": {
-    "elapsed_s": 38.6,
-    "rss_mb": 467.7
+    "elapsed_s": 16.6,
+    "rss_mb": 477.5
    }
   },
-  "t_total_s": 38.7
+  "t_total_s": 16.6
  },
  "selected_model": "LogisticRegression",
  "calibration": "sigmoid",
